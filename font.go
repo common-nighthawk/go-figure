@@ -79,7 +79,9 @@ func (font *font) setLetters(scanner *bufio.Scanner) {
 	letterIndex := 0
 	for scanner.Scan() {
 		text, cutLength, letterIndexInc := scanner.Text(), 1, 0
-		if lastCharLine(text, font.height) {
+		// A glyph row may itself end in the endmark. After the space glyph,
+		// only the last row of each character can have a doubled terminator.
+		if (letterIndex == 0 || len(font.letters[letterIndex]) == font.height-1) && lastCharLine(text, font.height) {
 			font.letters = append(font.letters, []string{})
 			letterIndexInc = 1
 			if font.height > 1 {
